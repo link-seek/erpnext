@@ -1,9 +1,12 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-# 与迁移前 k8s-platform staged 清单逐字一致：刻意排除 pvc.yaml / jobs.yaml /
-# serviceaccount.yaml / ingressroute-tls.yaml（见审计遗留项：SA 实际未纳入管理）。
+# 线上所需对象：Deployment/Service/ConfigMap/PVC/SA 全部纳入。
+# jobs.yaml 仍排除：模板里钉着旧 k3s 主机名（nodeSelector 已不存在），需人工初始化时单独 apply。
+# ingressroute-tls.yaml 仍排除：TLS 路由由集群侧/DNS-01 管理，纳入会造成双路由。
 resources:
 - namespace.yaml
+- pvc.yaml
+- serviceaccount.yaml
 - deployment-erpnext-gunicorn.yaml
 - deployment-erpnext-nginx.yaml
 - deployment-erpnext-redis-cache.yaml

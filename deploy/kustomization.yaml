@@ -25,3 +25,20 @@ resources:
 - service-erpnext-socketio.yaml
 - configmap-erpnext-mariadb-sts.yaml
 - ingressroute-erp.yaml
+
+patches:
+  # 一次性：把 2026-12-13 之前因缺 SA 卡死的 ReplicaSet 换成新模板（重启标记）。
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: add
+        path: /spec/template/metadata/annotations
+        value:
+          link-seek/restartedAt: "2026-12-13"
+  - target:
+      kind: StatefulSet
+    patch: |-
+      - op: add
+        path: /spec/template/metadata/annotations
+        value:
+          link-seek/restartedAt: "2026-12-13"

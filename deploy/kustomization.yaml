@@ -1,7 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+# 与迁移前 k8s-platform staged 清单逐字一致：刻意排除 pvc.yaml / jobs.yaml /
+# serviceaccount.yaml / ingressroute-tls.yaml（见审计遗留项：SA 实际未纳入管理）。
 resources:
-- configmap-erpnext-mariadb-sts.yaml
+- namespace.yaml
 - deployment-erpnext-gunicorn.yaml
 - deployment-erpnext-nginx.yaml
 - deployment-erpnext-redis-cache.yaml
@@ -11,16 +13,12 @@ resources:
 - deployment-erpnext-worker-default.yaml
 - deployment-erpnext-worker-long.yaml
 - deployment-erpnext-worker-short.yaml
-- ingressroute-erp.yaml
-- ingressroute-tls.yaml
-- jobs.yaml
-- namespace.yaml
-- pvc.yaml
+- statefulset-erpnext-mariadb-sts.yaml
+- service-erpnext.yaml
 - service-erpnext-gunicorn.yaml
 - service-erpnext-mariadb-sts.yaml
 - service-erpnext-redis-cache.yaml
 - service-erpnext-redis-queue.yaml
 - service-erpnext-socketio.yaml
-- service-erpnext.yaml
-- serviceaccount.yaml
-- statefulset-erpnext-mariadb-sts.yaml
+- configmap-erpnext-mariadb-sts.yaml
+- ingressroute-erp.yaml

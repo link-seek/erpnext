@@ -1,0 +1,33 @@
+name: publish
+# 只做一件事：把 deploy/ 打成 OCI manifests artifact（k8s-platform 的 catalog 指向它）。
+# 镜像构建在别处（erpnext 派生镜像在 link-seek/docker-images 的 bake-erpnext）。
+on:
+  push:
+    branches: [main]
+    paths: ["deploy/**"]
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: publish, cancel-in-progress: false}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REG: swr.cn-north-9.myhuaweicloud.com/link-seek
+    steps:
+      - uses: actions/checkout@v4
+      - name: install flux
+        run: curl -fsSL https://fluxcd.io/install.sh | sudo bash
+      - name: login + publish
+        env:
+          SWR_LOGIN_USER: ${{ secrets.SWR_LOGIN_USER }}
+          SWR_LOGIN_PASS: ${{ secrets.SWR_LOGIN_PASS }}
+          MANIFESTS: swr.cn-north-9.myhuaweicloud.com/link-seek/erpnext-manifests
+        run: |
+          set -euo pipefail
+          echo "$SWR_LOGIN_PASS" | docker login "$REG" -u "$SWR_LOGIN_USER" --password-stdin
+          flux push artifact "oci://$MANIFESTS:latest" \
+            --path=./deploy \
+            --source="$(git config --get remote.origin.url)" \
+            --revision="main@sha1:$(git rev-parse HEAD)"
+          flux tag artifact "oci://$MANIFESTS:latest" --tag "v$(date -u +%Y.%m.%d)-$(git rev-parse --short=7 HEAD)"

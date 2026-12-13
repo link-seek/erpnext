@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/instance: erpnext
+    app.kubernetes.io/name: erpnext
+    app.kubernetes.io/version: v15.94.1
+  name: erpnext-socketio
+  namespace: erpnext
+spec:
+  clusterIP: 10.106.186.42
+  clusterIPs:
+  - 10.106.186.42
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 9000
+    protocol: TCP
+    targetPort: http
+  selector:
+    app.kubernetes.io/instance: erpnext-socketio
+    app.kubernetes.io/name: erpnext-socketio
+  sessionAffinity: None
+  type: ClusterIP

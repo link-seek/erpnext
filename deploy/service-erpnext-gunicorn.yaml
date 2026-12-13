@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/instance: erpnext
+    app.kubernetes.io/name: erpnext
+    app.kubernetes.io/version: v15.94.1
+  name: erpnext-gunicorn
+  namespace: erpnext
+spec:
+  clusterIP: 10.108.166.3
+  clusterIPs:
+  - 10.108.166.3
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 8000
+    protocol: TCP
+    targetPort: http
+  selector:
+    app.kubernetes.io/instance: erpnext-gunicorn
+    app.kubernetes.io/name: erpnext-gunicorn
+  sessionAffinity: None
+  type: ClusterIP

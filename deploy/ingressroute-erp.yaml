@@ -1,0 +1,14 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: erp
+  namespace: erpnext
+spec:
+  entryPoints:
+  - web
+  routes:
+  - kind: Rule
+    match: Host(`erp.xieyucheng.top`)
+    services:
+    - name: erpnext
+      port: 8080
